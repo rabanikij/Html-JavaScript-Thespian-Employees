@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1,
+    "name": "Ramesh Kumar Jinda",
+    "email": "ramesh@contoso.com",
+    "phone": "9876543210",
+    "address": "Chennai",
+    "designation": "Technical Lead",
+    "department": "Engineering"
+  },
+  {
+    "id": 2,
+    "name": "Priyal Guptha Jay",
+    "email": "priya@contoso.com",
+    "phone": "9876543211",
+    "address": "Bangalore",
+    "designation": "Developer",
+    "department": "Engineering"
+  },
+  {
+    "id": 3,
+    "name": "Jaya Kumar A",
+    "email": "kumar@contoso.com",
+    "phone": "9876543212",
+    "address": "Chennai",
+    "designation": "Analyst",
+    "department": "Finance"
+  },
+  {
+    "id": 4,
+    "name": "Anitha Shri Naidu",
+    "email": "anitha@contoso.com",
+    "phone": "9876543213",
+    "address": "Hyderabad",
+    "designation": "Manager",
+    "department": "Finance"
+  },
+  {
+    "id": 5,
+    "name": "Kamal Anand Naidu",
+    "email": "anandk@contoso.com",
+    "phone": "9876543546",
+    "address": "Hyderabad",
+    "designation": "Asst. Manager",
+    "department": "Finance"
+  },
+  {
+    "id": 6,
+    "name": "Shri Guptha Shettigar ",
+    "email": "gupthas@contoso.com",
+    "phone": "9876543369",
+    "address": "Hyderabad",
+    "designation": "Manager",
+    "department": "Engineering"
+  },
+  {
+    "id": 7,
+    "name": "Thamim Ansari ",
+    "email": "thamima@contoso.com",
+    "phone": "9876645235",
+    "address": "Pune",
+    "designation": "Cashier",
+    "department": "Finance"
+  },
+  {
+    "id": 8,
+    "name": "Rahul Guptha Yadav",
+    "email": "rahul@contoso.com",
+    "phone": "9876543214",
+    "address": "Pune",
+    "designation": "HR Specialist",
+    "department": "HR"
+  }
+]

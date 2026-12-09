@@ -1,0 +1,101 @@
+[
+  {
+    "id": 1,
+    "name": "Rajesh Kumar Nandha",
+    "email": "rajeshn@contoso.com",
+    "phone": "9876543210",
+    "address": "Chennai",
+    "designation": "Technical Lead",
+    "department": "Engineering"
+  },
+  {
+    "id": 2,
+    "name": "Priyal J Guptha",
+    "email": "priyaj@contoso.com",
+    "phone": "9876543211",
+    "address": "Bangalore",
+    "designation": "Developer",
+    "department": "Engineering"
+  },
+  {
+    "id": 3,
+    "name": "Jaya Kumar A",
+    "email": "kumar@contoso.com",
+    "phone": "9876543212",
+    "address": "Chennai",
+    "designation": "Analyst",
+    "department": "Finance"
+  },
+  {
+    "id": 4,
+    "name": "Anithashri Naidu",
+    "email": "anithan@contoso.com",
+    "phone": "9876543213",
+    "address": "Hyderabad",
+    "designation": "Manager",
+    "department": "Finance"
+  },
+  {
+    "id": 5,
+    "name": "Kamal Anand Naidu",
+    "email": "anandk@contoso.com",
+    "phone": "9876543546",
+    "address": "Hyderabad",
+    "designation": "Asst. Manager",
+    "department": "HR"
+  },
+  {
+    "id": 6,
+    "name": "Shri Guptha Shettigar ",
+    "email": "shrigupthas@contoso.com",
+    "phone": "9876543369",
+    "address": "Hyderabad",
+    "designation": "Manager",
+    "department": "Engineering"
+  },
+  {
+    "id": 7,
+    "name": "Thamim Ansari ",
+    "email": "thamima@contoso.com",
+    "phone": "9876645235",
+    "address": "Pune",
+    "designation": "Cashier",
+    "department": "Finance"
+  },
+  {
+    "id": 8,
+    "name": "Rahul Guptha Yadav",
+    "email": "rahuly@contoso.com",
+    "phone": "9876543214",
+    "address": "Pune",
+    "designation": "HR Specialist",
+    "department": "HR"
+  },
+  {
+    "id": 9,
+    "name": "Vijay Balan",
+    "email": "vijayb@contoso.com",
+    "phone": "9854612340",
+    "address": "Chennai",
+    "designation": "Developer",
+    "department": "Engineering"
+  },
+  {
+    "id": 10,
+    "name": "Vijayakumar Viswa",
+    "email": "vijayv@contoso.com",
+    "phone": "98745612352",
+    "address": "Bangalore",
+    "designation": "HRM Specialist",
+    "department": "HR"
+  },
+  {
+    "id": 11,
+    "name": "Rama Vijayan",
+    "email": "ramav@contoso.com",
+    "phone": "98764585231",
+    "address": "Bangalore",
+    "designation": "HR Specialist",
+    "department": "HR"
+  }
+]

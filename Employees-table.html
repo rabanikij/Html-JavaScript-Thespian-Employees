@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Employee Table</title>
+
+<style>
+    body {
+        font-family: Segoe UI, Arial, sans-serif;
+        margin: 20px;
+        background: #fafafa;
+    }
+
+    h2 {
+        margin-bottom: 12px;
+    }
+
+    .toolbar {
+        margin-bottom: 15px;
+    }
+
+    input {
+        padding: 8px;
+        width: 300px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+    }
+
+    th, td {
+        padding: 10px;
+        border: 1px solid #ddd;
+        text-align: left;
+    }
+
+    th {
+        background: #f3f4f6;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    th:hover {
+        background: #e5e7eb;
+    }
+
+    .group-row {
+        background: #dbeafe;
+        font-weight: bold;
+    }
+</style>
+</head>
+<body>
+
+<h2>Employees</h2>
+
+<div class="toolbar">
+    <input
+        type="text"
+        id="filter"
+        placeholder="Search employees..."
+    >
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th data-field="id">ID ↕</th>
+            <th data-field="name">Name ↕</th>
+            <th data-field="department">Department ↕</th>
+            <th data-field="location">Location ↕</th>
+            <th data-field="salary">Salary ↕</th>
+        </tr>
+    </thead>
+
+    <tbody id="tableBody"></tbody>
+</table>
+
+<script>
+const employees = [
+    { id: 1, name: "Rajesh Kamal", department: "Engineering", location: "Chennai", salary: 150000 },
+    { id: 2, name: "Jenisha Priya", department: "Engineering", location: "Bangalore", salary: 175000 },
+    { id: 3, name: "Anitha", department: "Finance", location: "Hyderabad", salary: 140000 },
+    { id: 4, name: "Kumar", department: "Finance", location: "Chennai", salary: 120000 },
+    { id: 5, name: "Rahul Guptha", department: "Operations", location: "Pune", salary: 130000 }
+];
+
+let currentData = [...employees];
+let sortDirection = 1;
+
+function renderTable(data) {
+
+    const body = document.getElementById('tableBody');
+    body.innerHTML = '';
+
+    const groups = {};
+
+    data.forEach(row => {
+        if (!groups[row.department]) {
+            groups[row.department] = [];
+        }
+
+        groups[row.department].push(row);
+    });
+
+    Object.keys(groups).forEach(group => {
+
+        const groupRow = document.createElement('tr');
+        groupRow.className = 'group-row';
+
+        groupRow.innerHTML = `
+            <td colspan="5">
+                ${group} (${groups[group].length})
+            </td>
+        `;
+
+        body.appendChild(groupRow);
+
+        groups[group].forEach(item => {
+            const row = document.createElement('tr');
+
+            row.innerHTML = `
+                <td>${item.id}</td>
+                <td>${item.name}</td>
+                <td>${item.department}</td>
+                <td>${item.location}</td>
+                <td>${item.salary.toLocaleString()}</td>
+            `;
+
+            body.appendChild(row);
+        });
+    });
+}
+
+document.getElementById('filter')
+.addEventListener('input', function() {
+
+    const text = this.value.toLowerCase();
+
+    currentData = employees.filter(row =>
+        Object.values(row).some(value =>
+            String(value).toLowerCase().includes(text)
+        )
+    );
+
+    renderTable(currentData);
+});
+
+document.querySelectorAll('th')
+.forEach(th => {
+
+    th.addEventListener('click', () => {
+
+        const field = th.dataset.field;
+
+        currentData.sort((a, b) => {
+
+            if (a[field] > b[field]) return sortDirection;
+            if (a[field] < b[field]) return -sortDirection;
+            return 0;
+        });
+
+        sortDirection *= -1;
+
+        renderTable(currentData);
+    });
+});
+
+renderTable(currentData);
+</script>
+
+</body>
+</html>

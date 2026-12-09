@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Employee Management</title>
+
+<style>
+body{font-family:Segoe UI,sans-serif;margin:20px;background:#f5f5f5}
+.toolbar{display:flex;gap:8px;margin-bottom:15px}
+input,select,button{padding:8px}
+button{cursor:pointer}
+.grp{border:1px solid #ddd;border-radius:6px;background:#fff;margin-bottom:12px}
+.hdr{padding:12px;background:#e8efff;font-weight:600;cursor:pointer;display:flex;justify-content:space-between}
+.cnt{padding:0}
+.grp.collapsed .cnt{display:none}
+table{width:100%;border-collapse:collapse}
+th,td{border:1px solid #ddd;padding:8px;text-align:left}
+th{background:#f0f0f0;cursor:pointer}
+.actions{display:flex;gap:5px}
+dialog form{display:flex;flex-direction:column;gap:10px;min-width:400px}
+.no-records{text-align:center;padding:20px;background:#fff;border:1px solid #ddd}
+</style>
+
+</head>
+<body>
+
+<div class="toolbar">
+<input id="txtSearch" placeholder="Search employees">
+<button id="btnAdd">Add Employee</button>
+<button id="btnExpand">Expand All</button>
+<button id="btnCollapse">Collapse All</button>
+<button id="btnImport">Import JSON</button>
+<button id="btnExport">Download JSON</button>
+<input id="fileImport" type="file" accept=".json" hidden>
+</div>
+
+<div id="groups"></div>
+
+<dialog id="dlgEmployee">
+<form method="dialog">
+
+<input id="empName" placeholder="Name" required>
+<input id="empEmail" placeholder="Contact Email" required>
+<input id="empPhone" placeholder="Contact Phone" required>
+<input id="empAddress" placeholder="Address">
+<input id="empDesignation" placeholder="Designation">
+
+<select id="empDepartment">
+<option>Engineering</option>
+<option>Finance</option>
+<option>HR</option>
+<option>Operations</option>
+</select>
+
+<div class="actions">
+<button type="button" id="btnSave">Save</button>
+<button>Cancel</button>
+</div>
+
+</form>
+</dialog>
+
+<script>
+
+let employees=[
+{id:1,name:"Ramesh Kumar Jinda",email:"ramesh@contoso.com",phone:"9876543210",address:"Chennai",designation:"Technical Lead",department:"Engineering"},
+{id:2,name:"Priyal Guptha Jay",email:"priya@contoso.com",phone:"9876543211",address:"Bangalore",designation:"Developer",department:"Engineering"},
+{id:3,name:"Jaya Kumar A",email:"kumar@contoso.com",phone:"9876543212",address:"Chennai",designation:"Analyst",department:"Finance"},
+{id:4,name:"Anitha Shri Naidu",email:"anitha@contoso.com",phone:"9876543213",address:"Hyderabad",designation:"Manager",department:"Finance"},
+{id:5,name:"Kamal Anand Naidu",email:"anandk@contoso.com",phone:"9876543546",address:"Hyderabad",designation:"Asst. Manager",department:"Finance"},
+{id:6,name:"Shri Guptha Shettigar ",email:"gupthas@contoso.com",phone:"9876543369",address:"Hyderabad",designation:"Manager",department:"Engineering"},
+{id:7,name:"Thamim Ansari ",email:"thamima@contoso.com",phone:"9876645235",address:"Pune",designation:"Cashier", department:"Finance"},
+{id:8,name:"Rahul Guptha Yadav",email:"rahul@contoso.com",phone:"9876543214",address:"Pune",designation:"HR Specialist",department:"HR"}
+];
+
+let filtered=[...employees];
+let sortDirection=1;
+let currentEditId=null;
+let collapsed={};
+
+const byId=id=>document.getElementById(id);
+
+function render(){
+
+const container=byId("groups");
+
+container.innerHTML="";
+
+if(filtered.length===0){
+
+container.innerHTML='<div class="no-records">No records found</div>';
+
+return;
+
+}
+
+const grouped={};
+
+filtered.forEach(x=>(grouped[x.department]??=[]).push(x));
+
+Object.entries(grouped).forEach(([dept,rows])=>{
+
+const group=document.createElement("div");
+
+group.className=`grp ${collapsed[dept]?"collapsed":""}`;
+
+group.innerHTML=`
+<div class="hdr" data-group="${dept}">
+<span>${dept}</span>
+<span>${rows.length} Record(s)</span>
+</div>
+<div class="cnt">
+<table>
+<thead>
+<tr>
+<th data-sort="id">Id</th>
+<th data-sort="name">Name</th>
+<th data-sort="email">Contact Email</th>
+<th data-sort="phone">Contact Phone</th>
+<th data-sort="address">Address</th>
+<th data-sort="designation">Designation</th>
+<th data-sort="department">Department</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody>
+${rows.map(x=>`
+<tr>
+<td>${x.id}</td>
+<td>${x.name}</td>
+<td>${x.email}</td>
+<td>${x.phone}</td>
+<td>${x.address}</td>
+<td>${x.designation}</td>
+<td>${x.department}</td>
+<td class="actions">
+<button onclick="editEmployee(${x.id})">Edit</button>
+<button onclick="deleteEmployee(${x.id})">Delete</button>
+</td>
+</tr>
+`).join("")}
+</tbody>
+</table>
+</div>
+`;
+
+container.appendChild(group);
+
+});
+
+}
+
+function applyFilter(){
+
+const text=byId("txtSearch").value.toLowerCase();
+
+filtered=employees.filter(x=>JSON.stringify(x).toLowerCase().includes(text));
+
+render();
+
+}
+
+function editEmployee(id){
+
+currentEditId=id;
+
+const emp=employees.find(x=>x.id===id);
+
+byId("empName").value=emp.name;
+byId("empEmail").value=emp.email;
+byId("empPhone").value=emp.phone;
+byId("empAddress").value=emp.address;
+byId("empDesignation").value=emp.designation;
+byId("empDepartment").value=emp.department;
+
+byId("dlgEmployee").showModal();
+
+}
+
+function deleteEmployee(id){
+
+const emp=employees.find(x=>x.id===id);
+
+if(!confirm(`Delete '${emp.name}' ?`)) return;
+
+employees=employees.filter(x=>x.id!==id);
+
+applyFilter();
+
+}
+
+function addEmployee(){
+
+currentEditId=null;
+
+byId("empName").value="";
+byId("empEmail").value="";
+byId("empPhone").value="";
+byId("empAddress").value="";
+byId("empDesignation").value="";
+byId("empDepartment").value="Engineering";
+
+byId("dlgEmployee").showModal();
+
+}
+
+function saveEmployee(){
+
+const employee={
+id:currentEditId??Math.max(0,...employees.map(x=>x.id))+1,
+name:byId("empName").value,
+email:byId("empEmail").value,
+phone:byId("empPhone").value,
+address:byId("empAddress").value,
+designation:byId("empDesignation").value,
+department:byId("empDepartment").value
+};
+
+if(currentEditId){
+
+employees=employees.map(x=>x.id===currentEditId?employee:x);
+
+}else{
+
+employees.push(employee);
+
+}
+
+byId("dlgEmployee").close();
+
+applyFilter();
+
+}
+
+function exportJson(){
+
+const blob=new Blob([JSON.stringify(employees,null,2)],{type:"application/json"});
+
+const url=URL.createObjectURL(blob);
+
+const a=document.createElement("a");
+
+a.href=url;
+
+a.download="employees.json";
+
+a.click();
+
+URL.revokeObjectURL(url);
+
+}
+
+function importJson(file){
+
+const reader=new FileReader();
+
+reader.onload=e=>{
+
+try{
+
+const data=JSON.parse(e.target.result);
+
+if(!Array.isArray(data)) throw new Error();
+
+//employees=data;
+if(!data.every(x=>"id" in x && "name" in x && "department" in x)) throw new Error();
+employees=data;
+
+applyFilter();
+
+alert("JSON imported successfully");
+
+}catch{
+
+alert("Invalid JSON file");
+
+}
+
+};
+
+reader.readAsText(file);
+
+}
+
+document.addEventListener("click",e=>{
+
+if(e.target.classList.contains("hdr")){
+
+const dept=e.target.dataset.group;
+
+collapsed[dept]=!collapsed[dept];
+
+render();
+
+}
+
+if(e.target.dataset.sort){
+
+const field=e.target.dataset.sort;
+
+filtered.sort((a,b)=>a[field]>b[field]?sortDirection:a[field]<b[field]?-sortDirection:0);
+
+sortDirection*=-1;
+
+render();
+
+}
+
+});
+
+byId("txtSearch").addEventListener("input",applyFilter);
+
+byId("btnAdd").addEventListener("click",addEmployee);
+
+byId("btnSave").addEventListener("click",saveEmployee);
+
+byId("btnExport").addEventListener("click",exportJson);
+
+byId("btnImport").addEventListener("click",()=>byId("fileImport").click());
+
+byId("fileImport").addEventListener("change",e=>{if(e.target.files.length) importJson(e.target.files[0]);});
+
+byId("btnExpand").addEventListener("click",()=>{collapsed={};render();});
+
+byId("btnCollapse").addEventListener("click",()=>{Object.keys(employees.reduce((a,x)=>(a[x.department]=1,a),{})).forEach(x=>collapsed[x]=true);render();});
+
+render();
+
+</script>
+
+</body>
+</html>

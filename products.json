@@ -1,0 +1,52 @@
+[
+  {
+    "id": 1,
+    "category": "Electronics",
+    "subcategory": "Laptop",
+    "productName": "Dell Latitude",
+    "vendorName": "Dell",
+    "email": "sales@dell.com",
+    "phone": "9876543210",
+    "purchaseDate": "2026-01-01"
+  },
+  {
+    "id": 2,
+    "category": "Electronics",
+    "subcategory": "Monitor",
+    "productName": "Dell Monitor",
+    "vendorName": "Dell",
+    "email": "sales@dell.com",
+    "phone": "9876543211",
+    "purchaseDate": "2026-02-01"
+  },
+  {
+    "id": 3,
+    "category": "Software",
+    "subcategory": "IDE",
+    "productName": "PyCharm",
+    "vendorName": "JetBrains",
+    "email": "sales@jb.com",
+    "phone": "9876543212",
+    "purchaseDate": "2026-03-01"
+  },
+  {
+    "id": 4,
+    "category": "Electronics",
+    "subcategory": "Laptop",
+    "productName": "Hp Eleite 2000",
+    "vendorName": "HP",
+    "email": "hp-sales@hp.com",
+    "phone": "1234567890",
+    "purchaseDate": "2026-11-11"
+  },
+  {
+    "id": 5,
+    "category": "Audio",
+    "subcategory": "headphones",
+    "productName": "Sony Xylo 300",
+    "vendorName": "Sony",
+    "email": "sales@sony.com",
+    "phone": "1234556789",
+    "purchaseDate": "2026-10-10"
+  }
+]

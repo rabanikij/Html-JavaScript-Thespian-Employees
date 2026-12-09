@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Product Management</title>
+<style>
+body{font-family:Segoe UI,sans-serif;margin:20px;background:#f5f5f5}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+input,select,button{padding:8px}
+button{cursor:pointer}
+.grp{background:#fff;border:1px solid #ddd;border-radius:6px;margin-bottom:12px}
+.hdr{padding:12px;background:#e8efff;display:flex;justify-content:space-between;cursor:pointer;font-weight:600}
+.grp.collapsed .cnt{display:none}
+table{width:100%;border-collapse:collapse}
+th,td{border:1px solid #ddd;padding:8px;text-align:left}
+th{background:#f0f0f0;cursor:pointer}
+.row{display:flex;gap:6px}
+.dialog-form{display:flex;flex-direction:column;gap:10px;min-width:550px}
+.new{display:none}
+.actions{display:flex;gap:6px}
+</style></head><body>
+<div class="toolbar"><input id="txtSearch" placeholder="Search"><button id="btnAdd">Add Product</button><button id="btnExpand">Expand All</button><button id="btnCollapse">Collapse All</button><button id="btnImport">Import JSON</button><button id="btnExport">Export JSON</button><input id="fileImport" type="file" accept=".json" hidden></div>
+<div id="groups"></div>
+<dialog id="dlg"><div class="dialog-form">
+<div class="row"><select id="cat"></select><button type="button" id="btnNewCat">+</button></div>
+<div id="catBox" class="new"><input id="catTxt" placeholder="New Category"></div>
+<div class="row"><select id="sub"></select><button type="button" id="btnNewSub">+</button></div>
+<div id="subBox" class="new"><input id="subTxt" placeholder="New Sub Category"></div>
+<input id="prdName" placeholder="Product Name">
+<input id="vendor" placeholder="Vendor Name">
+<input id="email" placeholder="Contact Email">
+<input id="phone" placeholder="Contact Phone">
+<input id="purchaseDate" type="date">
+<div class="actions"><button type="button" id="btnSave">Save</button><button type="button" id="btnCancel">Cancel</button></div>
+</div></dialog>
+<script>
+let products=[{id:1,category:'Electronics',subcategory:'Laptop',productName:'Dell Latitude',vendorName:'Dell',email:'sales@dell.com',phone:'9876543210',purchaseDate:'2026-01-01'},{id:2,category:'Electronics',subcategory:'Monitor',productName:'Dell Monitor',vendorName:'Dell',email:'sales@dell.com',phone:'9876543211',purchaseDate:'2026-02-01'},{id:3,category:'Software',subcategory:'IDE',productName:'PyCharm',vendorName:'JetBrains',email:'sales@jb.com',phone:'9876543212',purchaseDate:'2026-03-01'}];
+let filtered=[...products],editId=null,sortDir=1,collapsed={};
+const el=id=>document.getElementById(id);
+const categories=()=>[...new Set(products.map(x=>x.category).filter(Boolean))].sort();
+const subcategories=c=>[...new Set(products.filter(x=>x.category===c).map(x=>x.subcategory).filter(Boolean))].sort();
+function fillCategories(v=''){el('cat').innerHTML='<option value="">-- Select Category --</option>'+categories().map(x=>`<option value="${x}" ${x===v?'selected':''}>${x}</option>`).join('');fillSubCategories(v||el('cat').value);}
+function fillSubCategories(c,v=''){el('sub').innerHTML='<option value="">-- Select Sub Category --</option>'+subcategories(c).map(x=>`<option value="${x}" ${x===v?'selected':''}>${x}</option>`).join('');}
+function render(){const g=el('groups');g.innerHTML='';const map={};filtered.forEach(x=>(map[x.category]??=[]).push(x));if(!Object.keys(map).length){g.innerHTML='<div class="grp"><div class="hdr">No records found</div></div>';return;}Object.entries(map).forEach(([c,rows])=>{const d=document.createElement('div');d.className='grp '+(collapsed[c]?'collapsed':'');d.innerHTML=`<div class="hdr" data-group="${c}"><span>${c}</span><span>${rows.length}</span></div><div class="cnt"><table><thead><tr><th data-sort="id">Id</th><th data-sort="subcategory">Sub-category</th><th data-sort="productName">Product Name</th><th data-sort="vendorName">Vendor</th><th data-sort="email">Email</th><th data-sort="phone">Phone</th><th data-sort="purchaseDate">Purchase Date</th><th>Actions</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.id}</td><td>${r.subcategory}</td><td>${r.productName}</td><td>${r.vendorName}</td><td>${r.email}</td><td>${r.phone}</td><td>${r.purchaseDate}</td><td><button onclick="editProduct(${r.id})">Edit</button> <button onclick="deleteProduct(${r.id})">Delete</button></td></tr>`).join('')}</tbody></table></div>`;g.appendChild(d);});}
+function applyFilter(){const t=el('txtSearch').value.toLowerCase();filtered=products.filter(x=>JSON.stringify(x).toLowerCase().includes(t));render();}
+function openAdd(){editId=null;['prdName','vendor','email','phone','purchaseDate','catTxt','subTxt'].forEach(x=>el(x).value='');el('catBox').style.display='none';el('subBox').style.display='none';fillCategories();el('dlg').showModal();}
+function editProduct(id){const p=products.find(x=>x.id===id);editId=id;fillCategories(p.category);fillSubCategories(p.category,p.subcategory);el('prdName').value=p.productName;el('vendor').value=p.vendorName;el('email').value=p.email;el('phone').value=p.phone;el('purchaseDate').value=p.purchaseDate;el('catBox').style.display='none';el('subBox').style.display='none';el('dlg').showModal();}
+function deleteProduct(id){const p=products.find(x=>x.id===id);if(confirm('Delete '+p.productName+' ?')){products=products.filter(x=>x.id!==id);applyFilter();}}
+function saveProduct(){const category=el('catBox').style.display==='block'?el('catTxt').value.trim():el('cat').value;const subcategory=el('subBox').style.display==='block'?el('subTxt').value.trim():el('sub').value;const productName=el('prdName').value.trim();if(!category||!subcategory||!productName){alert('Category, Sub-category and Product Name are required');return;}const item={id:editId??(Math.max(0,...products.map(x=>x.id))+1),category,subcategory,productName,vendorName:el('vendor').value.trim(),email:el('email').value.trim(),phone:el('phone').value.trim(),purchaseDate:el('purchaseDate').value};if(editId)products=products.map(x=>x.id===editId?item:x);else products.push(item);fillCategories();el('dlg').close();applyFilter();}
+function exportJson(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(products,null,2)],{type:'application/json'}));a.download='products.json';a.click();}
+function importJson(f){const r=new FileReader();r.onload=e=>{try{const d=JSON.parse(e.target.result);if(!Array.isArray(d)) throw 0;products=d;fillCategories();applyFilter();}catch{alert('Invalid JSON');}};r.readAsText(f);}
+window.editProduct=editProduct;window.deleteProduct=deleteProduct;
+document.addEventListener('click',e=>{if(e.target.dataset.group){collapsed[e.target.dataset.group]=!collapsed[e.target.dataset.group];render();}if(e.target.dataset.sort){const f=e.target.dataset.sort;filtered=[...filtered].sort((a,b)=>a[f]>b[f]?sortDir:a[f]<b[f]?-sortDir:0);sortDir*=-1;render();}});
+el('txtSearch').oninput=applyFilter;el('btnAdd').onclick=openAdd;el('btnSave').onclick=saveProduct;el('btnCancel').onclick=()=>el('dlg').close();el('btnExport').onclick=exportJson;el('btnImport').onclick=()=>el('fileImport').click();el('fileImport').onchange=e=>e.target.files[0]&&importJson(e.target.files[0]);el('btnExpand').onclick=()=>{collapsed={};render();};el('btnCollapse').onclick=()=>{categories().forEach(x=>collapsed[x]=true);render();};el('btnNewCat').onclick=()=>el('catBox').style.display=el('catBox').style.display==='block'?'none':'block';el('btnNewSub').onclick=()=>el('subBox').style.display=el('subBox').style.display==='block'?'none':'block';el('cat').onchange=()=>fillSubCategories(el('cat').value);fillCategories();render();
+</script></body></html>
